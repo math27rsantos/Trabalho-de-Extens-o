@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Nail - Controle de Clientes</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#f8f5f2;color:#2c2c2a;min-height:100vh}
+  header{background:#fff;border-bottom:1px solid #e0d8d0;padding:16px 24px;display:flex;align-items:center;gap:12px}
+  header .logo{width:36px;height:36px;background:#c97a6a;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+  header h1{font-size:20px;font-weight:600;color:#2c2c2a}
+  header span{font-size:13px;color:#888;margin-left:4px}
+  nav{background:#fff;border-bottom:1px solid #e0d8d0;padding:0 24px;display:flex;gap:0}
+  nav button{background:none;border:none;border-bottom:3px solid transparent;padding:12px 20px;font-size:14px;color:#888;cursor:pointer;transition:all .15s}
+  nav button.active{color:#c97a6a;border-bottom-color:#c97a6a;font-weight:600}
+  nav button:hover:not(.active){color:#555}
+  main{max-width:920px;margin:0 auto;padding:24px 16px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+  .card{background:#fff;border-radius:12px;padding:16px 20px;border:1px solid #e8e0d8}
+  .card .label{font-size:12px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .card .value{font-size:26px;font-weight:700;color:#2c2c2a}
+  .card .sub{font-size:12px;color:#aaa;margin-top:4px}
+  .card.accent .value{color:#c97a6a}
+  .chart-wrap{background:#fff;border-radius:12px;padding:20px;border:1px solid #e8e0d8;margin-bottom:24px}
+  .chart-wrap h2{font-size:15px;font-weight:600;margin-bottom:16px}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:120px}
+  .bar-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px;height:100%}
+  .bar-col .bar-fill{width:100%;background:#f0c4b8;border-radius:4px 4px 0 0;transition:height .3s;min-height:2px}
+  .bar-col .bar-fill.top{background:#c97a6a}
+  .bar-col .bar-label{font-size:11px;color:#aaa}
+  .bar-col .bar-val{font-size:11px;color:#888;font-weight:600}
+  .section{background:#fff;border-radius:12px;padding:20px;border:1px solid #e8e0d8;margin-bottom:16px}
+  .section h2{font-size:15px;font-weight:600;margin-bottom:16px;color:#2c2c2a}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .form-grid input,.form-grid select{width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;color:#2c2c2a;background:#fff}
+  .form-grid input:focus,.form-grid select:focus{outline:none;border-color:#c97a6a}
+  .btn{display:inline-block;padding:9px 22px;border-radius:8px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+  .btn-primary{background:#c97a6a;color:#fff}
+  .btn-primary:hover{background:#b56a5a}
+  .btn-ghost{background:#f4efea;color:#666}
+  .btn-ghost:hover{background:#ece5de}
+  .btn-sm{padding:5px 12px;font-size:12px}
+  .btn-row{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;padding:10px 12px;border-bottom:2px solid #e8e0d8;font-size:12px;color:#888;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+  td{padding:10px 12px;border-bottom:1px solid #f0ebe5;color:#2c2c2a;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fdf9f7}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+  .badge-pago{background:#d4edda;color:#2a6e3f}
+  .badge-pendente{background:#fff3cd;color:#856404}
+  .badge-cancelado{background:#f8d7da;color:#842029}
+  .tag-serv{background:#f0eaf5;color:#6b3fa0;padding:2px 8px;border-radius:12px;font-size:12px}
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .filter-row input,.filter-row select{padding:7px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px}
+  .empty{text-align:center;padding:32px 0;color:#bbb}
+  .empty big{display:block;font-size:36px;margin-bottom:8px}
+  .agenda-nav{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .agenda-nav label{font-size:13px;color:#888;font-weight:600}
+  .agenda-nav input[type=date]{padding:7px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;color:#2c2c2a}
+  .agenda-nav .btn-ghost{padding:7px 14px;font-size:13px}
+  .agenda-day{margin-bottom:16px;border:1px solid #e8e0d8;border-radius:12px;overflow:hidden}
+  .agenda-day-header{background:#fdf9f7;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8e0d8;cursor:pointer;user-select:none}
+  .agenda-day-title{font-size:13px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px}
+  .agenda-day-title.hoje{color:#c97a6a}
+  .agenda-day-count{font-size:12px;color:#bbb;background:#f0ebe5;padding:2px 10px;border-radius:20px}
+  .agenda-day-body{padding:12px 16px}
+  .agenda-item{background:#f8f5f2;border-radius:10px;border:1px solid #e8e0d8;padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+  .agenda-time{font-size:13px;font-weight:700;color:#c97a6a;min-width:50px}
+  .agenda-info{flex:1}
+  .agenda-name{font-size:14px;font-weight:600}
+  .agenda-serv{font-size:12px;color:#888}
+  .agenda-val{font-size:14px;font-weight:700;color:#2c2c2a;margin-right:8px}
+  .agenda-add-form{background:#f8f5f2;border-radius:10px;border:1px dashed #d8cfc7;padding:12px 14px;margin-top:8px}
+  .agenda-add-form .mini-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+  .agenda-add-form input,.agenda-add-form select{padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;color:#2c2c2a;background:#fff;width:100%}
+  .agenda-add-form input:focus,.agenda-add-form select:focus{outline:none;border-color:#c97a6a}
+  .toggle-add{background:none;border:1px dashed #c97a6a;color:#c97a6a;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;margin-top:4px;display:flex;align-items:center;gap:5px}
+  .toggle-add:hover{background:#fdf2ef}
+  @media(max-width:600px){
+    main{padding:16px 10px}
+    .form-grid{grid-template-columns:1fr 1fr}
+    nav button{padding:10px 12px;font-size:13px}
+    .agenda-add-form .mini-grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">💅</div>
+  <div>
+    <h1>Studio Nail</h1>
+    <span>Controle de clientes &amp; agendamentos</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('dashboard')">📊 Dashboard</button>
+  <button onclick="showTab('agenda')">📅 Agenda</button>
+  <button onclick="showTab('clientes')">👩 Clientes</button>
+  <button onclick="showTab('novo')">➕ Novo atendimento</button>
+</nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard">
+    <div class="cards" id="cards"></div>
+    <div class="chart-wrap">
+      <h2>Faturamento por mês</h2>
+      <div class="bars" id="chart-bars"></div>
+    </div>
+    <div class="section">
+      <h2>Últimos atendimentos</h2>
+      <div class="table-wrap">
+        <table id="table-recentes">
+          <thead><tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Valor</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGENDA -->
+  <div id="tab-agenda" style="display:none">
+    <div class="section">
+      <div class="agenda-nav">
+        <label>Ver dia:</label>
+        <input type="date" id="agenda-data-filtro" onchange="renderAgenda()">
+        <button class="btn btn-ghost" onclick="irHoje()">Hoje</button>
+        <button class="btn btn-ghost" onclick="irSemana()">Próximos 7 dias</button>
+      </div>
+      <div id="agenda-content"></div>
+    </div>
+  </div>
+
+  <!-- CLIENTES -->
+  <div id="tab-clientes" style="display:none">
+    <div class="section">
+      <div class="filter-row">
+        <input type="text" id="busca" placeholder="Buscar cliente..." oninput="renderClientes()" style="flex:1;min-width:140px">
+        <select id="filtro-status" onchange="renderClientes()">
+          <option value="">Todos os status</option>
+          <option value="Pago">Pago</option>
+          <option value="Pendente">Pendente</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+        <select id="filtro-servico" onchange="renderClientes()">
+          <option value="">Todos os serviços</option>
+          <option>Manicure</option><option>Pedicure</option>
+          <option>Manicure + Pedicure</option><option>Nail art</option>
+          <option>Esmaltação em gel</option><option>Alongamento</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="tbody-clientes"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOVO ATENDIMENTO -->
+  <div id="tab-novo" style="display:none">
+    <div class="section">
+      <h2>Novo atendimento</h2>
+      <div class="form-grid">
+        <input id="f-nome" placeholder="Nome da cliente" />
+        <input id="f-telefone" placeholder="Telefone (opcional)" />
+        <select id="f-servico">
+          <option value="">Selecione o serviço</option>
+          <option>Manicure</option><option>Pedicure</option>
+          <option>Manicure + Pedicure</option><option>Nail art</option>
+          <option>Esmaltação em gel</option><option>Alongamento</option>
+        </select>
+        <input id="f-data" type="date" />
+        <input id="f-hora" type="time" />
+        <input id="f-valor" type="number" placeholder="Valor (R$)" step="0.01" />
+        <select id="f-status">
+          <option value="Pendente">Pendente</option>
+          <option value="Pago">Pago</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+        <input id="f-obs" placeholder="Observações (opcional)" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="salvar()">Salvar atendimento</button>
+        <button class="btn btn-ghost" onclick="limpar()">Limpar</button>
+      </div>
+      <p id="msg-salvo" style="color:#2a6e3f;margin-top:10px;font-size:14px;display:none">✅ Atendimento salvo com sucesso!</p>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const STORE_KEY = 'manicure_dados';
+const SERVICOS = ['Manicure','Pedicure','Manicure + Pedicure','Nail art','Esmaltação em gel','Alongamento'];
+
+function load(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY))||[]; } catch(e){ return []; }
+}
+function save(data){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+
+function hojeISO(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function showTab(t){
+  ['dashboard','agenda','clientes','novo'].forEach(id=>{
+    document.getElementById('tab-'+id).style.display = id===t?'block':'none';
+  });
+  document.querySelectorAll('nav button').forEach((b,i)=>{
+    b.classList.toggle('active',['dashboard','agenda','clientes','novo'][i]===t);
+  });
+  if(t==='dashboard') renderDashboard();
+  if(t==='agenda') renderAgenda();
+  if(t==='clientes') renderClientes();
+}
+
+function fmtData(d){
+  if(!d) return '';
+  const [y,m,dia]=d.split('-'); return `${dia}/${m}/${y}`;
+}
+function fmtBRL(v){
+  return 'R$ '+parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function badgeStatus(s){
+  const cls=s==='Pago'?'badge-pago':s==='Cancelado'?'badge-cancelado':'badge-pendente';
+  return `<span class="badge ${cls}">${s}</span>`;
+}
+function nomesDia(dt){
+  const semana=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  return {s:semana[dt.getDay()], m:meses[dt.getMonth()], d:dt.getDate()};
+}
+
+// ---- DASHBOARD ----
+function renderDashboard(){
+  const dados=load();
+  const hoje=hojeISO();
+  const mesAtual=hoje.slice(0,7);
+  const total=dados.filter(d=>d.status==='Pago').reduce((a,d)=>a+parseFloat(d.valor||0),0);
+  const mes=dados.filter(d=>d.status==='Pago'&&d.data&&d.data.startsWith(mesAtual)).reduce((a,d)=>a+parseFloat(d.valor||0),0);
+  const pendente=dados.filter(d=>d.status==='Pendente').reduce((a,d)=>a+parseFloat(d.valor||0),0);
+  const nMes=dados.filter(d=>d.data&&d.data.startsWith(mesAtual)).length;
+  document.getElementById('cards').innerHTML=`
+    <div class="card accent"><div class="label">Faturamento total</div><div class="value">${fmtBRL(total)}</div><div class="sub">atendimentos pagos</div></div>
+    <div class="card"><div class="label">Este mês</div><div class="value">${fmtBRL(mes)}</div><div class="sub">${nMes} atendimento${nMes!==1?'s':''}</div></div>
+    <div class="card"><div class="label">A receber</div><div class="value">${fmtBRL(pendente)}</div><div class="sub">pendentes</div></div>
+    <div class="card"><div class="label">Total de clientes</div><div class="value">${[...new Set(dados.map(d=>d.nome.toLowerCase()))].length}</div><div class="sub">únicos</div></div>
+  `;
+  const mesesArr=[];
+  for(let i=5;i>=0;i--){ const d=new Date(); d.setMonth(d.getMonth()-i); mesesArr.push(d.toISOString().slice(0,7)); }
+  const vals=mesesArr.map(m=>dados.filter(d=>d.status==='Pago'&&d.data&&d.data.startsWith(m)).reduce((a,d)=>a+parseFloat(d.valor||0),0));
+  const maxVal=Math.max(...vals,1);
+  const nomesM=mesesArr.map(m=>{const[,mo]=m.split('-');return['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][parseInt(mo)-1]});
+  document.getElementById('chart-bars').innerHTML=vals.map((v,i)=>`
+    <div class="bar-col">
+      <div class="bar-val">${v>0?'R$'+Math.round(v):''}</div>
+      <div class="bar-fill ${i===5?'top':''}" style="height:${Math.max(4,Math.round((v/maxVal)*100))}%"></div>
+      <div class="bar-label">${nomesM[i]}</div>
+    </div>`).join('');
+  const recentes=[...dados].sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.hora||'').localeCompare(a.hora||'')).slice(0,5);
+  document.querySelector('#table-recentes tbody').innerHTML=recentes.length
+    ? recentes.map(d=>`<tr>
+        <td><strong>${d.nome}</strong></td>
+        <td><span class="tag-serv">${d.servico||'—'}</span></td>
+        <td>${fmtData(d.data)}</td>
+        <td style="color:#c97a6a;font-weight:600">${d.hora||'—'}</td>
+        <td>${fmtBRL(d.valor)}</td>
+        <td>${badgeStatus(d.status)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="empty"><big>📋</big>Nenhum atendimento ainda.</td></tr>';
+}
+
+// ---- AGENDA ----
+let agendaModo = 'semana';
+
+function irHoje(){
+  agendaModo='dia';
+  document.getElementById('agenda-data-filtro').value=hojeISO();
+  renderAgenda();
+}
+function irSemana(){
+  agendaModo='semana';
+  document.getElementById('agenda-data-filtro').value='';
+  renderAgenda();
+}
+
+function renderAgenda(){
+  const dados=load();
+  const filtroData=document.getElementById('agenda-data-filtro').value;
+  const hoje=hojeISO();
+
+  let dias=[];
+  if(filtroData){
+    agendaModo='dia';
+    dias=[filtroData];
+  } else if(agendaModo==='dia'){
+    dias=[hoje];
+    document.getElementById('agenda-data-filtro').value=hoje;
+  } else {
+    for(let i=0;i<7;i++){
+      const d=new Date(); d.setDate(d.getDate()+i);
+      dias.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+    }
+  }
+
+  let html='';
+  dias.forEach(dia=>{
+    const ats=dados.filter(d=>d.data===dia).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
+    const dt=new Date(dia+'T12:00:00');
+    const n=nomesDia(dt);
+    const isHoje=dia===hoje;
+    const tituloStr=isHoje?`Hoje — ${n.s}, ${n.d} de ${n.m}`:`${n.s}, ${n.d} de ${n.m}`;
+    const count=ats.length;
+
+    html+=`<div class="agenda-day">
+      <div class="agenda-day-header">
+        <span class="agenda-day-title ${isHoje?'hoje':''}">${tituloStr}</span>
+        <span class="agenda-day-count">${count} cliente${count!==1?'s':''}</span>
+      </div>
+      <div class="agenda-day-body" id="day-${dia}">`;
+
+    if(ats.length===0){
+      html+=`<div style="color:#bbb;font-size:13px;padding:4px 0 8px">Nenhum agendamento.</div>`;
+    } else {
+      ats.forEach(a=>{
+        html+=`<div class="agenda-item">
+          <div class="agenda-time">${a.hora||'--:--'}</div>
+          <div class="agenda-info">
+            <div class="agenda-name">${a.nome}</div>
+            <div class="agenda-serv">${a.servico||''}${a.obs?' · '+a.obs:''}</div>
+          </div>
+          <div class="agenda-val">${fmtBRL(a.valor)}</div>
+          ${badgeStatus(a.status)}
+          <button class="btn btn-ghost btn-sm" onclick="agExcluir(${a._id})" style="color:#c0392b;margin-left:4px">🗑</button>
+        </div>`;
+      });
+    }
+
+    const sid=`af-${dia}`;
+    const sopts=SERVICOS.map(s=>`<option>${s}</option>`).join('');
+    html+=`
+      <button class="toggle-add" onclick="toggleForm('${sid}')">＋ Adicionar neste dia</button>
+      <div class="agenda-add-form" id="${sid}" style="display:none">
+        <div class="mini-grid">
+          <input placeholder="Nome da cliente" id="${sid}-nome">
+          <select id="${sid}-serv"><option value="">Serviço</option>${sopts}</select>
+          <input type="time" id="${sid}-hora">
+          <input type="number" placeholder="Valor R$" id="${sid}-valor" step="0.01">
+          <select id="${sid}-status">
+            <option value="Pendente">Pendente</option>
+            <option value="Pago">Pago</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+          <input placeholder="Obs (opcional)" id="${sid}-obs">
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary btn-sm" onclick="agSalvar('${dia}','${sid}')">Salvar</button>
+          <button class="btn btn-ghost btn-sm" onclick="toggleForm('${sid}')">Cancelar</button>
+        </div>
+        <p id="${sid}-msg" style="color:#2a6e3f;font-size:12px;margin-top:6px;display:none">✅ Salvo!</p>
+      </div>
+    </div></div>`;
+  });
+
+  document.getElementById('agenda-content').innerHTML=html;
+}
+
+function toggleForm(sid){
+  const el=document.getElementById(sid);
+  if(el) el.style.display=el.style.display==='none'?'block':'none';
+}
+function agSalvar(dia,sid){
+  const nome=document.getElementById(sid+'-nome').value.trim();
+  const servico=document.getElementById(sid+'-serv').value;
+  const hora=document.getElementById(sid+'-hora').value;
+  const valor=document.getElementById(sid+'-valor').value;
+  const status=document.getElementById(sid+'-status').value;
+  const obs=document.getElementById(sid+'-obs').value.trim();
+  const dados=load();
+  const ids=dados.map(d=>d._id).filter(Boolean);
+  const novoId=ids.length>0?Math.max(...ids)+1:1;
+  dados.push({_id:novoId,nome,servico,data:dia,hora,valor:parseFloat(valor),status,obs,telefone:''});
+  save(dados);
+  ['-nome','-serv','-hora','-valor','-obs'].forEach(s=>{document.getElementById(sid+s).value='';});
+  document.getElementById(sid+'-status').value='Pendente';
+  const msg=document.getElementById(sid+'-msg');
+  msg.style.display='block'; setTimeout(()=>msg.style.display='none',2000);
+  renderAgenda();
+}
+function agExcluir(id){
+  if(!confirm('Excluir este atendimento?')) return;
+  save(load().filter(d=>d._id!==id));
+  renderAgenda();
+}
+
+// ---- CLIENTES ----
+function renderClientes(){
+  const dados=load();
+  const busca=(document.getElementById('busca')?.value||'').toLowerCase();
+  const fStatus=document.getElementById('filtro-status')?.value||'';
+  const fServ=document.getElementById('filtro-servico')?.value||'';
+  const filtrado=dados.filter(d=>{
+    if(busca&&!d.nome.toLowerCase().includes(busca)) return false;
+    if(fStatus&&d.status!==fStatus) return false;
+    if(fServ&&d.servico!==fServ) return false;
+    return true;
+  }).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  document.getElementById('tbody-clientes').innerHTML=filtrado.length
+    ? filtrado.map(d=>`<tr>
+        <td><strong>${d.nome}</strong>${d.telefone?'<br><small style="color:#aaa">'+d.telefone+'</small>':''}</td>
+        <td><span class="tag-serv">${d.servico||'—'}</span></td>
+        <td>${fmtData(d.data)}</td>
+        <td style="color:#c97a6a;font-weight:600">${d.hora||'—'}</td>
+        <td>${fmtBRL(d.valor)}</td>
+        <td>${badgeStatus(d.status)}</td>
+        <td>
+          <button class="btn btn-ghost btn-sm" onclick="alterarStatus(${d._id})">💳 Status</button>
+          <button class="btn btn-ghost btn-sm" onclick="excluir(${d._id})" style="color:#c0392b">🗑</button>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" class="empty"><big>🔍</big>Nenhum resultado.</td></tr>';
+}
+function alterarStatus(id){
+  const dados=load(); const idx=dados.findIndex(d=>d._id===id); if(idx<0) return;
+  const opts=['Pendente','Pago','Cancelado']; const prox=opts[(opts.indexOf(dados[idx].status)+1)%3];
+  if(confirm(`Mudar status de "${dados[idx].nome}" para "${prox}"?`)){
+    dados[idx].status=prox; save(dados); renderClientes(); renderDashboard();
+  }
+}
+function excluir(id){
+  if(!confirm('Excluir este atendimento?')) return;
+  save(load().filter(d=>d._id!==id)); renderClientes(); renderDashboard();
+}
+
+// ---- NOVO ATENDIMENTO ----
+function salvar(){
+  const nome=document.getElementById('f-nome').value.trim();
+  const servico=document.getElementById('f-servico').value;
+  const data=document.getElementById('f-data').value;
+  const hora=document.getElementById('f-hora').value;
+  const valor=document.getElementById('f-valor').value;
+  const status=document.getElementById('f-status').value;
+  const telefone=document.getElementById('f-telefone').value.trim();
+  const obs=document.getElementById('f-obs').value.trim();
+  const dados=load();
+  const ids=dados.map(d=>d._id).filter(Boolean);
+  const novoId=ids.length>0?Math.max(...ids)+1:1;
+  dados.push({_id:novoId,nome,servico,data,hora,valor:parseFloat(valor),status,telefone,obs});
+  save(dados);
+  limpar();
+  const msg=document.getElementById('msg-salvo');
+  msg.style.display='block'; setTimeout(()=>msg.style.display='none',3000);
+}
+function limpar(){
+  ['f-nome','f-telefone','f-data','f-hora','f-valor','f-obs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-servico').value='';
+  document.getElementById('f-status').value='Pendente';
+}
+
+renderDashboard();
+</script>
+</body>
+</html>
